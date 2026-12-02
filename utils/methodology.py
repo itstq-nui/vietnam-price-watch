@@ -38,112 +38,112 @@ def render_footer_methodology():
             """)
 
         with tab2:
-        st.markdown("#### Danh mục các trường dữ liệu chuẩn hóa (`cpi_overall.csv` & `cpi_categories.csv`)")
-        dict_data = [
-            (
-                "Date",
-                "Date (YYYY-MM-DD)",
-                "Ngày đầu tháng của kỳ quan sát (01/2020 – 10/2026)",
-                "Chuẩn hóa từ Year & Month",
-                "DATASET.xlsx (Sheet TỔNG HỢP)",
-            ),
-            (
-                "Year",
-                "Integer",
-                "Năm quan sát (2020 – 2026)",
-                "Năm dương lịch",
-                "DATASET.xlsx",
-            ),
-            (
-                "Month",
-                "Integer",
-                "Tháng quan sát (1 – 12)",
-                "Tháng dương lịch",
-                "DATASET.xlsx",
-            ),
-            (
-                "Group_Code",
-                "String",
-                "Mã định danh đối tượng: CPI_ALL (CPI chung) và G01–G11 (11 nhóm hàng)",
-                "Mã phân loại",
-                "DATASET.xlsx",
-            ),
-            (
-                "Category_Type",
-                "String",
-                "Phân loại cấp độ: 'CPI chung' hoặc '11 Nhóm hàng chính'",
-                "Phân loại",
-                "DATASET.xlsx",
-            ),
-            (
-                "Category_Name",
-                "String",
-                "Tên đầy đủ của chỉ số CPI chung hoặc nhóm hàng hóa, dịch vụ tiêu dùng",
-                "Văn bản",
-                "DATASET.xlsx / NSO",
-            ),
-            (
-                "Weight_2020_2025",
-                "Float",
-                "Quyền số tính CPI giai đoạn 2020–2025 (năm 2026 để trống chờ xác nhận quyền số gốc 2024)",
-                "Phần trăm (%)",
-                "Cục Thống kê (NSO)",
-            ),
-            (
-                "CPI_MoM",
-                "Float",
-                "Chỉ số giá tiêu dùng kỳ báo cáo so với tháng trước (Tháng trước = 100)",
-                "Điểm chỉ số (Gốc tháng trước = 100)",
-                "DATASET.xlsx / NSO",
-            ),
-            (
-                "MoM_Pct",
-                "Float",
-                "Tốc độ tăng/giảm giá so với tháng trước: MoM_Pct = CPI_MoM - 100",
-                "Phần trăm (%)",
-                "Tính từ CPI_MoM",
-            ),
-            (
-                "CPI_YoY",
-                "Float",
-                "Chỉ số giá tiêu dùng kỳ báo cáo so với cùng kỳ năm trước (Cùng kỳ năm trước = 100)",
-                "Điểm chỉ số (Cùng kỳ năm trước = 100)",
-                "DATASET.xlsx / NSO",
-            ),
-            (
-                "YoY_Pct",
-                "Float",
-                "Tốc độ tăng/giảm giá so với cùng kỳ năm trước: YoY_Pct = CPI_YoY - 100",
-                "Phần trăm (%)",
-                "Tính từ CPI_YoY",
-            ),
-            (
-                "CPI_YTD",
-                "Float",
-                "Chỉ số giá tiêu dùng kỳ báo cáo so với tháng 12 năm trước (Chỉ có từ 01/2026 – 10/2026; 2020–2025 là NaN)",
-                "Điểm chỉ số (Tháng 12 năm trước = 100)",
-                "DATASET.xlsx / NSO",
-            ),
-            (
-                "Base_2024",
-                "Float",
-                "Chỉ số giá tiêu dùng kỳ báo cáo so với kỳ gốc năm 2024 (Chỉ có từ 01/2026 – 10/2026; 2020–2025 là NaN)",
-                "Điểm chỉ số (Năm 2024 = 100)",
-                "DATASET.xlsx / NSO",
-            ),
-        ]
+            st.markdown("#### Danh mục các trường dữ liệu chuẩn hóa (`cpi_overall.csv` & `cpi_categories.csv`)")
+            dict_data = [
+                (
+                    "Date",
+                    "Date (YYYY-MM-DD)",
+                    "Ngày đầu tháng của kỳ quan sát (01/2020 – 10/2026)",
+                    "Chuẩn hóa từ Year & Month",
+                    "DATASET.xlsx (Sheet TỔNG HỢP)",
+                ),
+                (
+                    "Year",
+                    "Integer",
+                    "Năm quan sát (2020 – 2026)",
+                    "Năm dương lịch",
+                    "DATASET.xlsx",
+                ),
+                (
+                    "Month",
+                    "Integer",
+                    "Tháng quan sát (1 – 12)",
+                    "Tháng dương lịch",
+                    "DATASET.xlsx",
+                ),
+                (
+                    "Group_Code",
+                    "String",
+                    "Mã định danh đối tượng: CPI_ALL (CPI chung) và G01–G11 (11 nhóm hàng)",
+                    "Mã phân loại",
+                    "DATASET.xlsx",
+                ),
+                (
+                    "Category_Type",
+                    "String",
+                    "Phân loại cấp độ: 'CPI chung' hoặc '11 Nhóm hàng chính'",
+                    "Phân loại",
+                    "DATASET.xlsx",
+                ),
+                (
+                    "Category_Name",
+                    "String",
+                    "Tên đầy đủ của chỉ số CPI chung hoặc nhóm hàng hóa, dịch vụ tiêu dùng",
+                    "Văn bản",
+                    "DATASET.xlsx / NSO",
+                ),
+                (
+                    "Weight_2020_2025",
+                    "Float",
+                    "Quyền số tính CPI giai đoạn 2020–2025 (năm 2026 để trống chờ xác nhận quyền số gốc 2024)",
+                    "Phần trăm (%)",
+                    "Cục Thống kê (NSO)",
+                ),
+                (
+                    "CPI_MoM",
+                    "Float",
+                    "Chỉ số giá tiêu dùng kỳ báo cáo so với tháng trước (Tháng trước = 100)",
+                    "Điểm chỉ số (Gốc tháng trước = 100)",
+                    "DATASET.xlsx / NSO",
+                ),
+                (
+                    "MoM_Pct",
+                    "Float",
+                    "Tốc độ tăng/giảm giá so với tháng trước: MoM_Pct = CPI_MoM - 100",
+                    "Phần trăm (%)",
+                    "Tính từ CPI_MoM",
+                ),
+                (
+                    "CPI_YoY",
+                    "Float",
+                    "Chỉ số giá tiêu dùng kỳ báo cáo so với cùng kỳ năm trước (Cùng kỳ năm trước = 100)",
+                    "Điểm chỉ số (Cùng kỳ năm trước = 100)",
+                    "DATASET.xlsx / NSO",
+                ),
+                (
+                    "YoY_Pct",
+                    "Float",
+                    "Tốc độ tăng/giảm giá so với cùng kỳ năm trước: YoY_Pct = CPI_YoY - 100",
+                    "Phần trăm (%)",
+                    "Tính từ CPI_YoY",
+                ),
+                (
+                    "CPI_YTD",
+                    "Float",
+                    "Chỉ số giá tiêu dùng kỳ báo cáo so với tháng 12 năm trước (Chỉ có từ 01/2026 – 10/2026; 2020–2025 là NaN)",
+                    "Điểm chỉ số (Tháng 12 năm trước = 100)",
+                    "DATASET.xlsx / NSO",
+                ),
+                (
+                    "Base_2024",
+                    "Float",
+                    "Chỉ số giá tiêu dùng kỳ báo cáo so với kỳ gốc năm 2024 (Chỉ có từ 01/2026 – 10/2026; 2020–2025 là NaN)",
+                    "Điểm chỉ số (Năm 2024 = 100)",
+                    "DATASET.xlsx / NSO",
+                ),
+            ]
 
-        dict_df = pd.DataFrame(
-            dict_data,
-            columns=[
-                "Tên biến",
-                "Kiểu dữ liệu",
-                "Ý nghĩa chi tiết",
-                "Đơn vị tính",
-                "Nguồn / Ghi chú",
-            ],
-        )
-        st.dataframe(dict_df, use_container_width=True, hide_index=True)
+            dict_df = pd.DataFrame(
+                dict_data,
+                columns=[
+                    "Tên biến",
+                    "Kiểu dữ liệu",
+                    "Ý nghĩa chi tiết",
+                    "Đơn vị tính",
+                    "Nguồn / Ghi chú",
+                ],
+            )
+            st.dataframe(dict_df, use_container_width=True, hide_index=True)
 
         with tab3:
             c1, c2 = st.columns(2)
