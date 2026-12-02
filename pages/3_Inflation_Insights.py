@@ -187,15 +187,15 @@ insights = [
     {
         "id": "INS_05",
         "tag": "Nhóm biến động mạnh – Tính mùa vụ",
-        "title": "Hiệu ứng mùa vụ Tết Nguyên đán (Tháng 1–Tháng 2) tạo nhịp tăng giá lặp lại hàng năm ở nhóm Hàng ăn (G01) và Đồ uống (G02)",
+        "title": "Hiệu ứng mùa vụ Tết Nguyên đán (Tháng 1–Tháng 2) tạo nhịp tăng giá lặp lại ở nhóm Hàng ăn (G01) và Đồ uống (G02)",
         "metrics": "MoM_Pct (%) theo chu kỳ tháng trong năm (Tháng 1–3)",
         "evidence": (
-            "- **G01 – Hàng ăn và dịch vụ ăn uống (Std MoM = 0,63%):** Đỉnh tăng giá tháng (MoM) của cả 7 năm đều rơi đúng vào tháng Tết Nguyên đán: **+2,29%** (T01/2020), **+1,61%** (T02/2021), **+1,54%** (T02/2022), **+0,82%** (T01/2023), **+1,71%** (T02/2024), **+0,74%** (T01/2025) và **+2,02%** (T02/2026). Ngay sau kỳ Tết, G01 đều điều chỉnh giảm trong cả 7 năm: **-0,43%** (T03/2020), **-1,46%** (T03/2021), **-0,27%** (T03/2022), **-0,58%** (T03/2023), **-0,76%** (T03/2024), **-0,34%** (T02/2025) và **-0,59%** (T03/2026).\n"
-            "- **Hiệu ứng đồng pha ở G02 & G10:** **G02 – Đồ uống và thuốc lá** cũng đạt đỉnh MoM dịp Tết như **+0,65%** (T01/2020), **+0,90%** (T02/2021), **+1,12%** (T01/2023), **+0,80%** (T02/2024), **+0,47%** (T01/2025) và **+1,18%** (T02/2026); **G10 – Văn hóa, giải trí và du lịch** đạt đỉnh MoM toàn chuỗi **+1,36%** vào T02/2026."
+            "- **G01 – Hàng ăn và dịch vụ ăn uống (Std MoM = 0,63%):** Đỉnh tăng giá tháng (MoM) của **6/7 năm** quan sát rơi đúng vào tháng Tết Nguyên đán: **+2,29%** (T01/2020), **+1,61%** (T02/2021), **+1,54%** (T02/2022), **+0,82%** (T01/2023), **+1,71%** (T02/2024) và **+2,02%** (T02/2026) — ngoại lệ duy nhất là năm **2025** khi đỉnh năm rơi vào **T11/2025 (+0,95%)**, cao hơn mức tăng tháng Tết T01/2025 (**+0,74%**). Ngay sau kỳ Tết, G01 thường điều chỉnh giảm: **-0,43%** (T03/2020), **-1,46%** (T03/2021), **-0,27%** (T03/2022), **-0,58%** (T03/2023), **-0,76%** (T03/2024) và **-0,59%** (T03/2026); riêng năm 2025 duy trì đà tăng **+0,43%** vào T02/2025 trước khi hạ nhiệt nhẹ **-0,05%** vào T03/2025.\n"
+            "- **Hiệu ứng đồng pha ở G02 & G10:** **G02 – Đồ uống và thuốc lá** cũng ghi nhận mức tăng cao vào dịp Tết qua các năm: **+0,65%** (T01/2020), **+0,90%** (T02/2021), **+0,57%** (T01/2022), **+1,12%** (T01/2023), **+0,80%** (T02/2024), **+0,69%** (T01/2025) và **+1,18%** (T02/2026); **G10 – Văn hóa, giải trí và du lịch** đạt đỉnh MoM toàn chuỗi **+1,36%** vào T02/2026."
         ),
         "interpretation": (
             "Nhu cầu tiêu dùng lương thực, thực phẩm, ăn uống ngoài gia đình, đồ uống và du lịch tăng cao dịp Tết Nguyên đán (dịch chuyển giữa Tháng 1 và Tháng 2 âm lịch) "
-            "là quy luật mùa vụ bền vững nhất làm đẩy CPI chung đầu năm tăng cao và hạ nhiệt ngay tháng kế tiếp."
+            "là quy luật mùa vụ bền vững nhất làm đẩy CPI chung đầu năm tăng cao và thường hạ nhiệt vào tháng 3."
         ),
         "source": "NSO — Thông cáo báo chí tình hình kinh tế - xã hội Quý I các năm 2020–2026 | https://www.gso.gov.vn/thong-cao-bao-chi/",
     },
