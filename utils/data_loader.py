@@ -37,3 +37,5 @@ def load_categories_data() -> pd.DataFrame:
 def load_summary_data() -> pd.DataFrame:
     """Đọc bảng thống kê tổng hợp toàn kỳ."""
     return _load_csv("cpi_summary.csv")
+def load_cpi_data():
+    return load_overall_data(), load_categories_data(), load_summary_data()
