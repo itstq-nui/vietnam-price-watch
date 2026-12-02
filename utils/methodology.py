@@ -143,7 +143,7 @@ def render_footer_methodology():
                     "Nguồn / Ghi chú",
                 ],
             )
-            st.dataframe(dict_df, use_container_width=True, hide_index=True)
+            st.dataframe(dict_df, width="stretch", hide_index=True)
 
         with tab3:
             c1, c2 = st.columns(2)

@@ -1,186 +1,204 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
-from utils.data_loader import load_categories_data, load_summary_data
-from utils.methodology import render_sidebar_methodology, render_footer_methodology, DATA_LAST_UPDATED
+from utils.data_loader import load_cpi_data
+from utils.methodology import render_sidebar_methodology, render_footer_methodology
 
-# 1. Cấu hình trang
 st.set_page_config(
-    page_title="Vietnam Price Watch | Inflation Insights",
+    page_title="Inflation Insights | Vietnam Price Watch",
     page_icon="💡",
-    layout="wide"
+    layout="wide",
 )
 
-# 2. Tải dữ liệu
-df_cats = load_categories_data()
-df_summary = load_summary_data()
 render_sidebar_methodology()
 
-df_sum_11 = df_summary[df_summary["Group_Code"] != "CPI_ALL"].copy()
-df_sum_11["Label"] = df_sum_11["Group_Code"] + " - " + df_sum_11["Category_Name"]
-
-st.title("💡 Inflation Insights — Phát hiện & Phân tích chuyên sâu")
-st.markdown("Kết hợp **phát hiện định lượng tự động từ dữ liệu** và **diễn giải bối cảnh kinh tế có dẫn nguồn**.")
-st.divider()
-
-# ==============================================================================
-# PHẦN 1: AUTOMATED INSIGHTS (TỰ ĐỘNG TỪ QUY TẮC & SỐ LIỆU)
-# ==============================================================================
-st.header("1. Automated Insights (Phát hiện định lượng tự động)")
-st.caption("Các chỉ số dưới đây được hệ thống trích xuất tự động dựa trên quy tắc thống kê từ bộ dữ liệu chuẩn hóa (01/2020 – 10/2026).")
-
-latest_date = df_cats["Date"].max()
-latest_period = latest_date.strftime("%m/%Y")
-df_latest = df_cats[df_cats["Date"] == latest_date].copy()
-
-# Quy tắc 1: YoY cao nhất kỳ mới nhất (10/2026)
-top_yoy_latest = df_latest.loc[df_latest["YoY_Pct"].idxmax()]
-# Quy tắc 2: Biến động MoM lớn nhất toàn kỳ (Std MoM)
-top_vol = df_sum_11.loc[df_sum_11["Std_MoM_Pct"].idxmax()]
-# Quy tắc 3: TB YoY cao nhất toàn kỳ (2020-2026)
-top_mean_yoy = df_sum_11.loc[df_sum_11["Mean_YoY_2020_2026_Pct"].idxmax()]
-# Quy tắc 4: Nhóm duy nhất giảm giá bình quân (TB YoY âm)
-min_mean_yoy = df_sum_11.loc[df_sum_11["Mean_YoY_2020_2026_Pct"].idxmin()]
-
-k1, k2, k3, k4 = st.columns(4)
-with k1:
-    st.metric(
-        label=f"YoY cao nhất kỳ {latest_period}",
-        value=f"{top_yoy_latest['YoY_Pct']:+.2f}%",
-        delta=f"{top_yoy_latest['Group_Code']} - {top_yoy_latest['Category_Name']}",
-        delta_color="off"
-    )
-with k2:
-    st.metric(
-        label="Biến động MoM lớn nhất (2020–2026)",
-        value=f"Std = {top_vol['Std_MoM_Pct']:.2f}%",
-        delta=f"{top_vol['Group_Code']} - {top_vol['Category_Name']}",
-        delta_color="off"
-    )
-with k3:
-    st.metric(
-        label="TB YoY cao nhất toàn kỳ (2020–2026)",
-        value=f"{top_mean_yoy['Mean_YoY_2020_2026_Pct']:+.2f}%",
-        delta=f"{top_mean_yoy['Group_Code']} - {top_mean_yoy['Category_Name']}",
-        delta_color="off"
-    )
-with k4:
-    st.metric(
-        label="TB YoY thấp nhất toàn kỳ (2020–2026)",
-        value=f"{min_mean_yoy['Mean_YoY_2020_2026_Pct']:+.2f}%",
-        delta=f"{min_mean_yoy['Group_Code']} - {min_mean_yoy['Category_Name']}",
-        delta_color="off"
-    )
-
-st.subheader("Bảng xếp hạng 11 nhóm hàng theo các tiêu chí thống kê")
-st.caption("ℹ️ **Quy ước xếp hạng:** Hạng 1 tương ứng với giá trị cao nhất của chỉ tiêu trong 11 nhóm (xếp hạng giảm dần, xử lý đồng hạng theo `method='min'`).")
-
-rank_df = df_sum_11[[
-    "Group_Code", "Category_Name", "Mean_MoM_Pct", "Std_MoM_Pct",
-    "Mean_YoY_2020_2026_Pct", "YoY_T10_2026_Pct", "YTD_10M_2026_Pct"
-]].copy()
-
-rank_df["Hạng TB MoM"] = rank_df["Mean_MoM_Pct"].rank(ascending=False, method="min").astype(int)
-rank_df["Hạng Biến động (Std)"] = rank_df["Std_MoM_Pct"].rank(ascending=False, method="min").astype(int)
-rank_df["Hạng TB YoY"] = rank_df["Mean_YoY_2020_2026_Pct"].rank(ascending=False, method="min").astype(int)
-rank_df["Hạng YoY T10/2026"] = rank_df["YoY_T10_2026_Pct"].rank(ascending=False, method="min").astype(int)
-
-rank_display = rank_df.rename(columns={
-    "Group_Code": "Mã nhóm",
-    "Category_Name": "Tên nhóm hàng tiêu dùng",
-    "Mean_MoM_Pct": "TB MoM (%)",
-    "Std_MoM_Pct": "Độ lệch chuẩn MoM (%)",
-    "Mean_YoY_2020_2026_Pct": "TB YoY 20–26 (%)",
-    "YoY_T10_2026_Pct": "YoY T10/2026 (%)",
-    "YTD_10M_2026_Pct": "YTD 10T/2026 (%)"
-}).sort_values("Hạng YoY T10/2026")
-
-st.dataframe(
-    rank_display.style.format({
-        "TB MoM (%)": "{:+.2f}",
-        "Độ lệch chuẩn MoM (%)": "{:.2f}",
-        "TB YoY 20–26 (%)": "{:+.2f}",
-        "YoY T10/2026 (%)": "{:+.2f}",
-        "YTD 10T/2026 (%)": "{:+.2f}"
-    }),
-    width="stretch",
-    hide_index=True
+st.title("💡 Inflation Insights — Tổng hợp Phát hiện Phân tích Lạm phát")
+st.caption(
+    "Tổng hợp 7 phát hiện trọng tâm từ chuỗi dữ liệu CPI Việt Nam giai đoạn 01/2020 – 10/2026 (n = 82 tháng) | "
+    "Nguồn gốc: Cục Thống kê Việt Nam (NSO)"
 )
+
+overall_df, cat_df, summary_df = load_cpi_data()
+
+# --- 4 THẺ KPI ĐIỂM NHẤN KỲ MỚI NHẤT (THÁNG 10/2026) ---
+latest_date = cat_df["Date"].max()
+latest_cat = cat_df[cat_df["Date"] == latest_date].copy()
+latest_label = latest_date.strftime("%m/%Y")
+
+max_mom_row = latest_cat.loc[latest_cat["MoM_Pct"].idxmax()]
+min_mom_row = latest_cat.loc[latest_cat["MoM_Pct"].idxmin()]
+max_yoy_row = latest_cat.loc[latest_cat["YoY_Pct"].idxmax()]
+
+latest_cat["YTD_Pct"] = latest_cat["CPI_YTD"] - 100
+max_ytd_row = latest_cat.loc[latest_cat["YTD_Pct"].idxmax()]
+
+st.subheader(f"📌 Điểm nhấn biến động 11 nhóm hàng tại kỳ {latest_label}")
+c1, c2, c3, c4 = st.columns(4)
+
+with c1:
+    st.metric(
+        label=f"Tăng tháng mạnh nhất ({latest_label})",
+        value=f"{max_mom_row['MoM_Pct']:+.2f}%",
+        delta=f"{max_mom_row['Group_Code']} – {max_mom_row['Category_Name']}",
+        delta_color="inverse",
+    )
+with c2:
+    st.metric(
+        label=f"Giảm/Tăng thấp nhất tháng ({latest_label})",
+        value=f"{min_mom_row['MoM_Pct']:+.2f}%",
+        delta=f"{min_mom_row['Group_Code']} – {min_mom_row['Category_Name']}",
+        delta_color="normal",
+    )
+with c3:
+    st.metric(
+        label=f"Tăng cao nhất cùng kỳ ({latest_label})",
+        value=f"{max_yoy_row['YoY_Pct']:+.2f}%",
+        delta=f"{max_yoy_row['Group_Code']} – {max_yoy_row['Category_Name']}",
+        delta_color="inverse",
+    )
+with c4:
+    st.metric(
+        label="Tăng cao nhất so với T12/2025",
+        value=f"{max_ytd_row['YTD_Pct']:+.2f}%",
+        delta=f"{max_ytd_row['Group_Code']} – {max_ytd_row['Category_Name']}",
+        delta_color="inverse",
+    )
 
 st.divider()
 
-# ==============================================================================
-# PHẦN 2: CONTEXTUAL INSIGHTS (PHÂN TÍCH KINH TẾ CÓ DẪN NGUỒN)
-# ==============================================================================
-st.header("2. Contextual Insights (Phát hiện chuyên sâu có diễn giải kinh tế)")
-st.markdown("Mỗi nhận định được cấu trúc chuẩn hóa gồm: **Chỉ tiêu – Số liệu chứng minh – Biểu đồ/Bảng hỗ trợ – Diễn giải – Nguồn tham khảo & Giới hạn**.")
+# --- 7 PHÁT HIỆN PHÂN TÍCH CHUYÊN SÂU (ĐÃ ĐỐI CHIẾU QA) ---
+st.subheader("🔍 7 Phát hiện trọng tâm giai đoạn 01/2020 – 10/2026")
 
-def render_insight_card(title, group_period, indicator, evidence, interpretation, source_limit, chart_fig=None, expanded=True):
-    with st.expander(title, expanded=expanded):
-        col_text, col_vis = st.columns([1.2, 1]) if chart_fig is not None else (st.container(), None)
-        with col_text:
-            st.markdown(f"""
-            * **Nhóm hàng & Kỳ quan sát:** {group_period}
-            * **Chỉ tiêu sử dụng:** {indicator}
-            * **Số liệu chứng minh:** {evidence}
-            * **Diễn giải kinh tế:** {interpretation}
-            * **Nguồn tham khảo & Giới hạn:** {source_limit}
-            """)
-        if chart_fig is not None and col_vis is not None:
-            with col_vis:
-                st.plotly_chart(chart_fig, width="stretch")
+insights = [
+    {
+        "id": "INS_01",
+        "tag": "Xu hướng CPI chung",
+        "title": "CPI chung giai đoạn 2020–2026 trải qua 3 pha rõ rệt và tăng tốc trở lại trong 10 tháng đầu năm 2026",
+        "metrics": "YoY_Pct (%), MoM_Pct (%), Mean(YoY_Pct), So với T12/2025 (CPI_YTD)",
+        "evidence": (
+            "- **Toàn kỳ 01/2020–10/2026:** Lạm phát YoY bình quân đạt **3,26%**; MoM bình quân **+0,25%/tháng** (Std MoM = **0,46%**).\n"
+            "- **Pha 1 (2020–2021):** YoY giảm mạnh từ đỉnh **+6,43%** (T01/2020) xuống đáy giảm phát **-0,98%** (T01/2021) sau cú giảm tháng sâu nhất **-1,54%** (T04/2020); bình quân năm 2021 đạt **1,83%**.\n"
+            "- **Pha 2 (2022–2025):** YoY duy trì ổn định quanh vùng **3,15%–3,64%/năm** (2022: 3,15%; 2023: 3,27%; 2024: 3,64%; 2025: 3,31%).\n"
+            "- **Pha 3 (10T/2026):** YoY bật tăng từ **+2,53%** (T01/2026) lên đỉnh **+5,60%** (T05/2026) và giữ mức **+5,09%** tại T10/2026 (bình quân 10 tháng đạt **4,58%**; tăng **+4,41%** so với T12/2025; `Base_2024 = 108,88`)."
+        ),
+        "interpretation": (
+            "Mặt bằng giá tiêu dùng Việt Nam được kiểm soát ổn định trong 4 năm (2022–2025) nhưng chịu áp lực tăng tốc rõ rệt "
+            "từ quý I/2026 đến T10/2026 (vượt ngưỡng 5% YoY trong các tháng 4, 5, 9 và 10/2026). Lưu ý phân biệt chỉ tiêu tăng "
+            "**+4,41% so với T12/2025** (`CPI_YTD`) với mức tăng **bình quân 10 tháng so với cùng kỳ** (+4,58% trên bộ dữ liệu / +4,57% theo báo cáo NSO)."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Báo cáo tình hình kinh tế - xã hội các tháng/năm 2020–2026 (Tổng hợp từ cpi_overall.csv & cpi_summary.csv) | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_02",
+        "tag": "So sánh 11 nhóm hàng – Biên độ dao động",
+        "title": "Mức độ bất ổn giá phân hóa hơn 30 lần giữa nhóm nhạy cảm nhiên liệu/chính sách và nhóm hàng tiêu dùng ổn định",
+        "metrics": "Std(MoM_Pct) — Độ lệch chuẩn tốc độ tăng giá tháng (ddof=1)",
+        "evidence": (
+            "- **Nhóm biến động mạnh nhất (Top 4):** **G07 – Giao thông** dẫn đầu với Std MoM = **3,04%** (hạng 1/11), tiếp theo là **G09 – Giáo dục** (**1,36%**, hạng 2), **G06 – Thuốc và dịch vụ y tế** (**1,13%**, hạng 3) và **G04 – Nhà ở, điện, nước, chất đốt và VLXD** (**0,82%**, hạng 4).\n"
+            "- **Nhóm biến động trung bình:** **G01 – Hàng ăn và dịch vụ ăn uống** (**0,63%**, hạng 5), **G11 – Hàng hóa và dịch vụ khác** (**0,56%**, hạng 6), **G10 – Văn hóa, giải trí và du lịch** (**0,37%**, hạng 7).\n"
+            "- **Nhóm ổn định nhất (Bottom 4):** **G08 – Thông tin và truyền thông** thấp nhất với Std MoM = **0,10%** (hạng 11/11), **G05 – Thiết bị và đồ dùng gia đình** (**0,12%**, hạng 10), **G03 – May mặc, mũ nón và giày dép** (**0,16%**, hạng 9) và **G02 – Đồ uống và thuốc lá** (**0,26%**, hạng 8)."
+        ),
+        "interpretation": (
+            "Độ lệch chuẩn MoM của G07 (3,04%) cao gấp **30,4 lần** so với G08 (0,10%) và gấp **6,6 lần** CPI chung (0,46%). "
+            "Rủi ro biến động giá ngắn hạn tập trung vào nhóm chịu tác động của giá năng lượng (G07, G04) và lộ trình điều chỉnh giá dịch vụ công (G09, G06), "
+            "trong khi nhóm hàng công nghiệp tiêu dùng (G08, G05, G03) giữ nhịp giá rất ổn định."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Tổng hợp tính toán từ cpi_categories.csv, category_statistics.xlsx & category_ranking.xlsx | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_03",
+        "tag": "So sánh 11 nhóm hàng – Xu hướng dài hạn vs. Biến động",
+        "title": "Nhóm biến động mạnh nhất không phải nhóm tăng giá bình quân cao nhất: G04, G01 và G11 dẫn đầu áp lực tăng giá dài hạn",
+        "metrics": "Mean(MoM_Pct) (%), Mean(YoY_Pct) (%), Std(MoM_Pct) (%)",
+        "evidence": (
+            "- **Top 3 nhóm tăng bình quân dài hạn cao nhất:** **G04 – Nhà ở, điện, nước, chất đốt và VLXD** đứng hạng 1/11 ở cả Mean MoM (**+0,37%/tháng**) và Mean YoY (**+4,41%**); **G01 – Hàng ăn và dịch vụ ăn uống** đứng hạng 2 Mean YoY (**+4,08%**, Mean MoM **+0,26%**); **G11 – Hàng hóa và dịch vụ khác** đứng hạng 2 Mean MoM (**+0,33%**) và hạng 3 Mean YoY (**+3,91%**).\n"
+            "- **Đối chiếu với G07 – Giao thông:** Dù đứng hạng 1 về độ biến động (Std MoM = **3,04%**), G07 chỉ xếp hạng **7/11** về Mean YoY (**+2,01%**) và hạng **5/11** về Mean MoM (**+0,26%**) do các giai đoạn tăng nóng (2021–2022) bị bù trừ bởi các nhịp giảm sâu (2020 và 2023)."
+        ),
+        "interpretation": (
+            "Áp lực lạm phát bền bỉ nhất đối với chi tiêu hộ gia đình đến từ nhóm chi phí sinh hoạt thiết yếu hàng ngày (nhà ở/điện nước G04 và lương thực/thực phẩm G01) "
+            "thay vì nhóm có biên độ trồi sụt ngắn hạn lớn nhất (G07)."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Tổng hợp từ cpi_summary.csv, category_statistics.xlsx & category_ranking.xlsx | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_04",
+        "tag": "Nhóm biến động mạnh – Điều chỉnh theo đợt",
+        "title": "G09 (Giáo dục) và G06 (Thuốc & dịch vụ y tế) biến động theo dạng 'bước nhảy' gắn với chu kỳ năm học và điều chỉnh giá dịch vụ công",
+        "metrics": "MoM_Pct (%), YoY_Pct (%), Std(MoM_Pct) (%)",
+        "evidence": (
+            "- **G09 – Giáo dục (Std MoM = 1,36%, hạng 2/11):** Giá gần như đi ngang trong phần lớn các tháng (MoM quanh 0,00%–0,10%) nhưng bật tăng đột biến vào tháng 9 (mùa tựu trường) các năm: **+2,08%** (T09/2020), **+5,84%** (T09/2022), **+8,06%** (T09/2023), **+2,09%** (T09/2024), **+2,22%** (T09/2025), **+1,41%** (T09/2026); xen kẽ các nhịp giảm sâu khi điều chỉnh chính sách học phí như **-2,89%** (T09/2021) và **-2,93%** (T04/2024).\n"
+            "- **G06 – Thuốc và dịch vụ y tế (Std MoM = 1,13%, hạng 3/11):** Giai đoạn 01/2020–10/2023 biến động rất thấp (MoM chỉ 0,01%–0,17%/tháng), sau đó xuất hiện các bước nhảy lớn vào T11/2023 (**+2,90%**), T12/2023 (**+2,15%**), T12/2024 (**+2,19%**) và đạt đỉnh **+9,47%** MoM vào T01/2025, đẩy YoY duy trì ở vùng **12,61%–14,58%** suốt T01–T11/2025 trước khi hạ nhiệt về **+1,75%** YoY tại T10/2026."
+        ),
+        "interpretation": (
+            "Khác với biến động liên tục theo thị trường của hàng hóa tiêu dùng, biến động của G09 và G06 mang tính chất bước nhảy rời rạc (step-change), "
+            "phản ánh tính chu kỳ mùa khai giảng và các đợt điều chỉnh khung giá dịch vụ giáo dục, y tế."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Dữ liệu cpi_categories.csv & Bảng kiểm định biến động cực đoan (01_data_validation_qa.xlsx) | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_05",
+        "tag": "Nhóm biến động mạnh – Tính mùa vụ",
+        "title": "Hiệu ứng mùa vụ Tết Nguyên đán (Tháng 1–Tháng 2) tạo nhịp tăng giá lặp lại hàng năm ở nhóm Hàng ăn (G01) và Đồ uống (G02)",
+        "metrics": "MoM_Pct (%) theo chu kỳ tháng trong năm (Tháng 1–3)",
+        "evidence": (
+            "- **G01 – Hàng ăn và dịch vụ ăn uống (Std MoM = 0,63%):** Đỉnh tăng giá tháng (MoM) của hầu hết các năm đều rơi đúng vào tháng Tết Nguyên đán: **+2,29%** (T01/2020), **+1,61%** (T02/2021), **+1,54%** (T02/2022), **+0,82%** (T01/2023), **+1,71%** (T02/2024), **+0,74%** (T01/2025) và **+2,02%** (T02/2026). Ngay sau kỳ Tết, G01 thường điều chỉnh giảm: **-0,43%** (T03/2020), **-1,46%** (T03/2021), **-0,27%** (T03/2022), **-0,58%** (T03/2023), **-0,76%** (T03/2024) và **-0,59%** (T03/2026).\n"
+            "- **Hiệu ứng đồng pha ở G02 & G10:** **G02 – Đồ uống và thuốc lá** cũng đạt đỉnh MoM dịp Tết như **+0,65%** (T01/2020), **+0,90%** (T02/2021), **+1,12%** (T01/2023), **+0,80%** (T02/2024) và **+1,18%** (T02/2026); **G10 – Văn hóa, giải trí và du lịch** đạt đỉnh MoM toàn chuỗi **+1,36%** vào T02/2026."
+        ),
+        "interpretation": (
+            "Nhu cầu tiêu dùng lương thực, thực phẩm, ăn uống ngoài gia đình, đồ uống và du lịch tăng cao dịp Tết Nguyên đán là quy luật mùa vụ bền vững nhất "
+            "làm đẩy CPI chung tháng 1–2 tăng cao và hạ nhiệt vào tháng 3."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Ma trận biến động MoM 11 nhóm (category_monthly_comparison.xlsx, Sheet Ma_Tran_MoM_Pct) | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_06",
+        "tag": "Nhóm có xu hướng giảm/ổn định đáng chú ý",
+        "title": "G08 (Thông tin và truyền thông) là nhóm duy nhất giảm phát bình quân dài hạn và ổn định nhất trong rổ CPI",
+        "metrics": "Mean(MoM_Pct) (%), Mean(YoY_Pct) (%), Std(MoM_Pct) (%), Base_2024",
+        "evidence": (
+            "- **Giảm phát bình quân dài hạn:** G08 là nhóm duy nhất trong 11 nhóm hàng có tốc độ tăng bình quân âm cả theo tháng lẫn theo năm: Mean MoM = **-0,04%/tháng** (hạng 11/11) và Mean YoY = **-0,56%** (hạng 11/11).\n"
+            "- **Chuỗi giảm kéo dài:** Trong **75/82 tháng** quan sát (liên tục từ T01/2020 đến T03/2026), tốc độ tăng cùng kỳ YoY của G08 nằm dưới 0%, chạm đáy **-1,51%** vào T04/2024 (và mức giảm tháng sâu nhất **-0,30%** vào T11/2024).\n"
+            "- **Diễn biến năm 2026:** Từ T04/2026 đến T10/2026, G08 mới chuyển sang vùng dương nhẹ (đỉnh **+0,50%** YoY tại T08/2026; đạt **+0,12%** YoY và **+0,16%** so với T12/2025 tại T10/2026), với `Base_2024 = 100,37` điểm — mức tăng tích lũy so với gốc 2024 thấp nhất toàn bộ 11 nhóm."
+        ),
+        "interpretation": (
+            "Nhóm Thông tin và truyền thông đóng vai trò 'neo giảm phát' tự nhiên trong rổ hàng hóa tiêu dùng nhờ tiến bộ công nghệ, "
+            "cạnh tranh cước viễn thông và xu hướng giảm giá thiết bị điện tử theo vòng đời sản phẩm."
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Tổng hợp từ cpi_categories.csv, cpi_summary.csv & category_ranking.xlsx | https://www.gso.gov.vn/gia-ca/",
+    },
+    {
+        "id": "INS_07",
+        "tag": "Nhóm có xu hướng tăng đáng chú ý trong năm 2026",
+        "title": "Đà tăng giá năm 2026 lan rộng sang nhiều nhóm thiết yếu: G04, G11, G02 và G05 đều tăng cao hơn rõ rệt so với bình quân 2020–2026",
+        "metrics": "YoY_T10_2026_Pct (%), So với T12/2025 (%), Base_2024",
+        "evidence": (
+            "- Ngoại trừ **G07 – Giao thông** (**+15,57%** YoY tại T10/2026, hạng 1 – có lưu ý chênh lệch kỹ thuật 0,64–1,84 điểm trong T01–T05/2026 do NSO chuyển kỳ gốc 2024), có tới 5 nhóm hàng thiết yếu ghi nhận mức tăng YoY tại T10/2026 vượt xa mức bình quân 2020–2026:\n"
+            "  1. **G04 – Nhà ở, điện, nước, chất đốt và VLXD:** YoY T10/2026 đạt **+6,50%** (hạng 2/11, cao hơn TB 4,41%; từng đạt đỉnh **+8,19%** tại T05/2026; tăng **+6,55%** so với T12/2025; `Base_2024 = 113,53`).\n"
+            "  2. **G11 – Hàng hóa và dịch vụ khác:** YoY T10/2026 đạt **+5,65%** (hạng 3/11, so với TB 3,91%; tăng **+5,14%** so với T12/2025; `Base_2024 = 111,75`).\n"
+            "  3. **G02 – Đồ uống và thuốc lá:** YoY T10/2026 đạt **+4,40%** (hạng 4/11 — mức đỉnh cao nhất toàn chuỗi 82 tháng, so với TB 2,58%; tăng **+4,23%** so với T12/2025).\n"
+            "  4. **G05 – Thiết bị và đồ dùng gia đình:** YoY T10/2026 đạt **+3,24%** (hạng 6/11 — gấp gần 2 lần TB 1,65%; tăng **+2,91%** so với T12/2025).\n"
+            "  5. **G01 – Hàng ăn và dịch vụ ăn uống:** Duy trì YoY quanh **4,44%–5,28%** suốt T02–T09/2026 và đạt **+3,58%** tại T10/2026."
+        ),
+        "interpretation": (
+            "Lạm phát năm 2026 không chỉ đến từ một nhóm đơn lẻ mà mang tính lan tỏa trên diện rộng từ nhà ở/điện nước, dịch vụ cá nhân đến đồ uống và đồ dùng gia đình, "
+            "đẩy mức giá tích lũy so với bình quân năm 2024 (`Base_2024`) của nhiều nhóm lên vùng 107–114 điểm. "
+            "*(Lưu ý: Do chưa có quyền số mới kỳ gốc 2024, báo cáo không quy đổi thứ hạng tốc độ tăng thành mức đóng góp vào CPI chung năm 2026).*"
+        ),
+        "source": "Cục Thống kê Việt Nam (NSO) — Tổng hợp từ cpi_summary.csv, category_statistics.xlsx & data_quality_check.xlsx | https://www.gso.gov.vn/gia-ca/",
+    },
+]
 
-# Biểu đồ hỗ trợ Insight 1 (Diễn biến G07 Giao thông)
-df_g07 = df_cats[df_cats["Group_Code"] == "G07"]
-fig_g07 = px.line(
-    df_g07, x="Date", y="YoY_Pct",
-    labels={"Date": "Thời gian", "YoY_Pct": "YoY (%)"},
-    title="Biến động YoY (%) nhóm G07 - Giao thông (2020–2026)"
-)
-fig_g07.add_hline(y=0, line_dash="dash", line_color="gray")
-fig_g07.update_layout(height=300, margin=dict(l=10, r=10, t=40, b=10))
+for item in insights:
+    with st.container(border=True):
+        st.markdown(f"#### `{item['id']}` · **{item['title']}**")
+        st.caption(f"🏷️ Nhóm phân tích: **{item['tag']}** | 📐 Chỉ tiêu: `{item['metrics']}`")
+        col_left, col_right = st.columns([1.35, 1])
+        with col_left:
+            st.markdown("**📊 Số liệu chứng minh:**")
+            st.markdown(item["evidence"])
+        with col_right:
+            st.markdown("**💡 Diễn giải kinh tế:**")
+            st.markdown(item["interpretation"])
+        st.caption(f"📚 **Nguồn dữ liệu:** {item['source']}")
 
-render_insight_card(
-    title="📌 Insight 1: Nhóm Giao thông (G07) có biên độ dao động lớn nhất toàn rổ và dẫn đầu mức tăng YoY tại Tháng 10/2026",
-    group_period="G07 – Giao thông | Toàn giai đoạn 01/2020 – 10/2026 và kỳ 10/2026",
-    indicator="Độ lệch chuẩn MoM (Std MoM %) và Tốc độ tăng cùng kỳ (YoY %)",
-    evidence="Std MoM đạt 3,04% (Hạng 1/11 nhóm), đỉnh tăng tháng +12,85% và đáy giảm -13,86% (04/2020). Tại Tháng 10/2026, YoY đạt +15,57% và YTD đạt +15,60%.",
-    interpretation="Độ lệch chuẩn lớn phản ánh đặc tính dao động mạnh theo hai chiều (tăng sốc và giảm sâu) gắn với chu kỳ điều chỉnh giá nhiên liệu, không đồng nghĩa nhóm này luôn tăng giá liên tục trong mọi năm. Tại kỳ 10/2026, đà tăng YoY cao tạo áp lực trực tiếp lên mặt bằng giá chung.",
-    source_limit="Số liệu: Cục Thống kê Việt Nam (NSO). Giới hạn: Chưa tính mức đóng góp điểm phần trăm của G07 cho năm 2026 do chưa cập nhật quyền số kỳ gốc 2024.",
-    chart_fig=fig_g07,
-    expanded=True
-)
-
-# Biểu đồ hỗ trợ Insight 2 (So sánh G04 và G01)
-df_g01_g04 = df_cats[df_cats["Group_Code"].isin(["G01", "G04"])]
-fig_g01_g04 = px.line(
-    df_g01_g04, x="Date", y="YoY_Pct", color="Category_Name",
-    labels={"Date": "Thời gian", "YoY_Pct": "YoY (%)", "Category_Name": "Nhóm"},
-    title="Xu hướng YoY (%) của G01 và G04 (2020–2026)"
-)
-fig_g01_g04.update_layout(height=300, margin=dict(l=10, r=10, t=40, b=10), legend=dict(orientation="h", y=-0.3))
-
-render_insight_card(
-    title="📌 Insight 2: Nhóm Nhà ở, điện nước, chất đốt & VLXD (G04) và Hàng ăn (G01) duy trì mặt bằng tăng bình quân cao nhất",
-    group_period="G04 và G01 | Giai đoạn 01/2020 – 10/2026 (n = 82 tháng)",
-    indicator="Trung bình cộng YoY (TB YoY %) và Quyền số 2020–2025 (%)",
-    evidence="G04 có TB YoY đạt +4,41%/năm (Hạng 1/11), YoY T10/2026 đạt +6,50%. G01 có TB YoY đạt +4,08%/năm (Hạng 2/11) và chiếm quyền số lớn nhất rổ CPI giai đoạn 2020–2025 (33,56%).",
-    interpretation="Khác với biến động giật cục của Giao thông, G04 và G01 có độ lệch chuẩn MoM thấp hơn nhiều (0,82% và 0,63%) nhưng duy trì tốc độ tăng dương ổn định qua nhiều năm, tạo nên nền lạm phát cơ bản của tiêu dùng hộ gia đình.",
-    source_limit="Số liệu: NSO (01/2020 – 10/2026). Cần Trà bổ sung trích dẫn cụ thể các đợt điều chỉnh giá điện/nước và biến động giá lương thực thực phẩm theo thông cáo NSO.",
-    chart_fig=fig_g01_g04,
-    expanded=True
-)
-
-render_insight_card(
-    title="📌 Insight 3: Tính mùa vụ điều tiết ở Giáo dục (G09) & Y tế (G06) và vai trò giảm xóc của Thông tin – Truyền thông (G08)",
-    group_period="G09, G06 và G08 | Giai đoạn 01/2020 – 10/2026",
-    indicator="Độ lệch chuẩn MoM (%), Max MoM (%) và TB YoY (%)",
-    evidence="G09 đứng Hạng 2 về biến động (Std = 1,36%, Max MoM +8,06%); G06 đứng Hạng 3 về biến động (Std = 1,13%, Max MoM +9,47% vào 01/2025). Ngược lại, G08 là nhóm duy nhất có TB YoY âm (-0,56%) và Std MoM thấp nhất (0,10%).",
-    interpretation="Biến động của G09 và G06 tập trung thành các bước nhảy cục bộ theo lộ trình học phí đầu năm học mới và khung giá dịch vụ y tế. Trong khi đó, G08 duy trì xu hướng giảm giá nhẹ nhờ cạnh tranh dịch vụ viễn thông và thiết bị công nghệ.",
-    source_limit="Số liệu: NSO. Lưu ý: Các điểm tăng đột biến (Max MoM > 5%) đã được giữ nguyên theo dữ liệu gốc và đang đối chiếu với thông cáo báo chí NSO từng kỳ.",
-    chart_fig=None,
-    expanded=True
-)
-
-st.caption(f"📌 **Nguồn dữ liệu:** Cục Thống kê Việt Nam (NSO) | **Cập nhật:** {DATA_LAST_UPDATED}.")
+st.divider()
 render_footer_methodology()

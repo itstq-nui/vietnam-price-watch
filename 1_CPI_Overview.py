@@ -68,14 +68,14 @@ with col3:
     if latest_row["Year"] == 2026 and not df_filtered["CPI_YTD"].isna().all():
         ytd_change = latest_row["CPI_YTD"] - 100
         st.metric(
-            label=f"So với Tháng 12/2025 (CPI YTD)",
+            label=f"So với Tháng 12/2025 (So với T12/2025)",
             value=f"{ytd_change:+.2f}%",
             delta=f"Chỉ số CPI_YTD: {latest_row['CPI_YTD']:.2f}",
             delta_color="off"
         )
     else:
         st.metric(
-            label="So với Tháng 12 năm trước (CPI YTD)",
+            label="So với Tháng 12 năm trước (So với T12/2025)",
             value="Chưa có dữ liệu",
             delta="NSO chỉ công bố chỉ tiêu này từ 2026",
             delta_color="off"
