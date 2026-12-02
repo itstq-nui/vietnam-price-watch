@@ -1,33 +1,35 @@
 import streamlit as st
 import plotly.express as px
 from utils.data_loader import load_overall_data
+from utils.methodology import render_sidebar_methodology, render_footer_methodology, DATA_LAST_UPDATED
 
-# 1. Cấu hình trang chính
+# 1. Cấu hình trang
 st.set_page_config(
     page_title="Vietnam Price Watch | CPI Overview",
     page_icon="📊",
     layout="wide"
 )
 
-# 2. Tải dữ liệu CPI chung
+# 2. Tải dữ liệu
 df = load_overall_data()
 
-# 3. Tiêu đề & Giới thiệu
-st.title("📊 Vietnam Price Watch")
-st.markdown("**Hệ thống theo dõi, trực quan hóa và phân tích diễn biến Chỉ số Giá tiêu dùng (CPI) Việt Nam (01/2020 – 10/2026)**")
+st.title("📊 Vietnam Price Watch — Tổng quan CPI Việt Nam")
+st.markdown("Theo dõi diễn biến Chỉ số Giá tiêu dùng (CPI chung) của Việt Nam giai đoạn **01/2020 – 10/2026**.")
 st.divider()
 
-# 4. Bộ lọc trên Sidebar
-st.sidebar.header("Bộ lọc dữ liệu")
+# 3. Bộ lọc Sidebar
+st.sidebar.header("Bộ lọc thời gian")
 min_year = int(df["Year"].min())
 max_year = int(df["Year"].max())
 
 year_range = st.sidebar.slider(
-    "Chọn khoảng năm phân tích:",
+    "Chọn khoảng năm hiển thị:",
     min_value=min_year,
     max_value=max_year,
     value=(min_year, max_year)
 )
+
+render_sidebar_methodology()
 
 df_filtered = df[
     (df["Year"] >= year_range[0]) &
@@ -38,105 +40,110 @@ if df_filtered.empty:
     st.warning("Không có dữ liệu trong khoảng thời gian đã chọn.")
     st.stop()
 
-# 5. Hàng KPI Cards (lấy tại kỳ mới nhất trong khoảng lọc)
+# 4. Hàng 4 KPI Cards (lấy tại kỳ mới nhất trong khoảng lọc)
 latest_row = df_filtered.iloc[-1]
 latest_period = latest_row["Date"].strftime("%m/%Y")
-avg_yoy = df_filtered["YoY_Pct"].mean()
 
-st.subheader(f"Chỉ số CPI chung tại kỳ gần nhất trong khoảng lọc ({latest_period})")
-
+st.subheader(f"Chỉ số CPI chung tại kỳ quan sát gần nhất ({latest_period})")
 col1, col2, col3, col4 = st.columns(4)
+
 with col1:
     st.metric(
-        label="Tăng/giảm so với tháng trước (MoM)",
+        label="CPI MoM mới nhất (So với tháng trước)",
         value=f"{latest_row['MoM_Pct']:+.2f}%",
-        delta=f"Chỉ số: {latest_row['CPI_MoM']:.2f}",
+        delta=f"Chỉ số CPI_MoM: {latest_row['CPI_MoM']:.2f}",
         delta_color="off"
     )
+
 with col2:
     st.metric(
-        label="Tăng/giảm cùng kỳ năm trước (YoY)",
+        label="CPI YoY mới nhất (So với cùng kỳ)",
         value=f"{latest_row['YoY_Pct']:+.2f}%",
-        delta=f"Chỉ số: {latest_row['CPI_YoY']:.2f}",
+        delta=f"Chỉ số CPI_YoY: {latest_row['CPI_YoY']:.2f}",
         delta_color="off"
     )
+
 with col3:
-    st.metric(
-        label=f"Lạm phát YoY bình quân ({year_range[0]}–{year_range[1]})",
-        value=f"{avg_yoy:.2f}%"
-    )
-with col4:
-    # Chỉ hiển thị CPI_YTD và Base_2024 khi kỳ gần nhất thuộc năm 2026 (có dữ liệu)
+    # Chỉ hiển thị biến động so với T12 năm trước khi có dữ liệu CPI_YTD hợp lệ (năm 2026)
     if latest_row["Year"] == 2026 and not df_filtered["CPI_YTD"].isna().all():
-        ytd_pct = latest_row["CPI_YTD"] - 100
+        ytd_change = latest_row["CPI_YTD"] - 100
         st.metric(
-            label=f"So với T12/2025 (YTD {latest_period})",
-            value=f"{ytd_pct:+.2f}%",
-            delta=f"Gốc 2024 = 100: {latest_row['Base_2024']:.2f}",
+            label=f"So với Tháng 12/2025 (CPI YTD)",
+            value=f"{ytd_change:+.2f}%",
+            delta=f"Chỉ số CPI_YTD: {latest_row['CPI_YTD']:.2f}",
             delta_color="off"
         )
     else:
         st.metric(
-            label="Chỉ số kỳ gốc 2024 (Base_2024)",
-            value="Không áp dụng",
-            delta="Chỉ công bố từ năm 2026",
+            label="So với Tháng 12 năm trước (CPI YTD)",
+            value="Chưa có dữ liệu",
+            delta="NSO chỉ công bố chỉ tiêu này từ 2026",
             delta_color="off"
         )
 
+with col4:
+    st.metric(
+        label="Kỳ cập nhật dữ liệu mới nhất",
+        value="Tháng 10/2026",
+        delta="Chuỗi 01/2020 – 10/2026 (82 kỳ)",
+        delta_color="off"
+    )
+
 st.divider()
 
-# 6. Biểu đồ diễn biến CPI theo thời gian
-st.subheader("Diễn biến CPI chung theo thời gian")
-
-# Xây dựng danh sách chỉ tiêu linh hoạt theo khoảng năm người dùng chọn
-metric_options = [
-    "Tốc độ tăng cùng kỳ năm trước - YoY (%)",
-    "Tốc độ tăng so với tháng trước - MoM (%)",
-    "Chỉ số CPI so với cùng kỳ năm trước (Cùng kỳ = 100)",
-    "Chỉ số CPI so với tháng trước (Tháng trước = 100)"
-]
-
-# Nếu khoảng lọc có chứa năm 2026, mở thêm 2 chỉ tiêu của năm 2026
-has_2026_data = not df_filtered["Base_2024"].isna().all()
-if has_2026_data:
-    metric_options.extend([
-        "Chỉ số CPI kỳ gốc 2024 - Base_2024 (Chỉ có từ 2026)",
-        "Chỉ số CPI so với tháng 12 năm trước - CPI_YTD (Chỉ có từ 2026)"
-    ])
+# 5. Biểu đồ chính: Xu hướng CPI chung MoM và YoY
+st.subheader("1. Biểu đồ chính: Xu hướng CPI chung theo thời gian")
 
 metric_choice = st.radio(
-    "Chọn chỉ tiêu hiển thị trên biểu đồ:",
-    options=metric_options,
+    "Chọn chỉ tiêu hiển thị (tách biệt thang đo):",
+    options=[
+        "Tốc độ tăng cùng kỳ năm trước - YoY (%)",
+        "Tốc độ tăng so với tháng trước - MoM (%)"
+    ],
     horizontal=True
 )
 
-metric_map = {
-    "Tốc độ tăng cùng kỳ năm trước - YoY (%)": ("YoY_Pct", "Tỷ lệ (%)", 0),
-    "Tốc độ tăng so với tháng trước - MoM (%)": ("MoM_Pct", "Tỷ lệ (%)", 0),
-    "Chỉ số CPI so với cùng kỳ năm trước (Cùng kỳ = 100)": ("CPI_YoY", "Điểm chỉ số", 100),
-    "Chỉ số CPI so với tháng trước (Tháng trước = 100)": ("CPI_MoM", "Điểm chỉ số", 100),
-    "Chỉ số CPI kỳ gốc 2024 - Base_2024 (Chỉ có từ 2026)": ("Base_2024", "Điểm chỉ số (2024=100)", 100),
-    "Chỉ số CPI so với tháng 12 năm trước - CPI_YTD (Chỉ có từ 2026)": ("CPI_YTD", "Điểm chỉ số (T12/2025=100)", 100)
-}
-col_name, y_label, ref_line = metric_map[metric_choice]
+col_name = "YoY_Pct" if "YoY" in metric_choice else "MoM_Pct"
+y_label = "YoY (%)" if col_name == "YoY_Pct" else "MoM (%)"
 
-plot_df = df_filtered.dropna(subset=[col_name]).copy()
-
-fig = px.line(
-    plot_df,
+fig_trend = px.line(
+    df_filtered,
     x="Date",
     y=col_name,
     markers=True,
     labels={"Date": "Thời gian", col_name: y_label},
-    title=f"Diễn biến {metric_choice} ({plot_df['Date'].min().strftime('%m/%Y')} – {plot_df['Date'].max().strftime('%m/%Y')})"
+    title=f"Diễn biến {metric_choice} giai đoạn {df_filtered['Date'].min().strftime('%m/%Y')} – {latest_period}"
+)
+fig_trend.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
+fig_trend.update_layout(hovermode="x unified", height=420)
+st.plotly_chart(fig_trend, width="stretch")
+
+st.divider()
+
+# 6. Biểu đồ phụ: So sánh diễn biến CPI YoY giữa các năm (2020 - 2026)
+st.subheader("2. Biểu đồ phụ: So sánh diễn biến CPI YoY (%) theo tháng qua các năm")
+
+df_year_comp = df.copy()
+df_year_comp["Tháng"] = df_year_comp["Month"].apply(lambda m: f"T{m:02d}")
+df_year_comp["Năm"] = df_year_comp["Year"].astype(str)
+
+fig_yearly = px.line(
+    df_year_comp,
+    x="Tháng",
+    y="YoY_Pct",
+    color="Năm",
+    markers=True,
+    labels={"Tháng": "Tháng trong năm", "YoY_Pct": "Tốc độ tăng cùng kỳ - YoY (%)", "Năm": "Năm"},
+    title="So sánh quỹ đạo CPI YoY (%) từ Tháng 1 đến Tháng 12 qua các năm (2020 – 2026)"
+)
+fig_yearly.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
+fig_yearly.update_layout(hovermode="x unified", height=420)
+st.plotly_chart(fig_yearly, width="stretch")
+
+st.caption(
+    f"📌 **Ghi chú:** Dữ liệu năm **2026** hiện mới cập nhật đến hết **Tháng 10/2026** (chưa có dữ liệu Tháng 11 và Tháng 12/2026). "
+    f"**Nguồn:** Cục Thống kê Việt Nam (NSO) | **Cập nhật:** {DATA_LAST_UPDATED}."
 )
 
-fig.add_hline(y=ref_line, line_dash="dash", line_color="gray", opacity=0.6)
-fig.update_layout(hovermode="x unified", height=450)
-st.plotly_chart(fig, use_container_width=True)
-
-if not has_2026_data:
-    st.caption("ℹ️ *Ghi chú: Chỉ số CPI kỳ gốc 2024 (`Base_2024`) và chỉ số so với tháng 12 năm trước (`CPI_YTD`) chỉ được Cục Thống kê công bố từ năm 2026.*")
-
-# 7. Thông tin nguồn dữ liệu
-st.caption(f"📌 **Kỳ dữ liệu mới nhất:** Tháng 10/2026 | **Nguồn dữ liệu:** Cục Thống kê Việt Nam (NSO) – Tổng hợp chuỗi số liệu 01/2020 – 10/2026.")
+# 7. Khu vực Data & Methodology cuối trang
+render_footer_methodology()

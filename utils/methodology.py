@@ -1,0 +1,70 @@
+import streamlit as st
+import pandas as pd
+from utils.data_loader import load_overall_data, load_categories_data
+
+# Ngày cập nhật dữ liệu thực tế (cố định theo kỳ chốt dataset, không dùng ngày hệ thống)
+DATA_LAST_UPDATED = "Tháng 10/2026 (Dữ liệu chính thức đến hết kỳ 10/2026)"
+
+def render_sidebar_methodology():
+    """Hiển thị tóm tắt nguồn và kỳ dữ liệu ở thanh bên (Sidebar)."""
+    st.sidebar.divider()
+    st.sidebar.markdown("### 📚 Data & Methodology")
+    st.sidebar.caption(
+        f"**Nguồn:** Cục Thống kê Việt Nam (NSO)\n\n"
+        f"**Phạm vi:** 01/2020 – 10/2026 (82 kỳ)\n\n"
+        f"**Cập nhật:** {DATA_LAST_UPDATED}"
+    )
+
+def render_footer_methodology():
+    """Hiển thị khu vực Data & Methodology đầy đủ ở cuối mỗi trang."""
+    st.divider()
+    with st.expander("📖 Data & Methodology — Nguồn dữ liệu, Định nghĩa chỉ tiêu & Tải dữ liệu", expanded=False):
+        tab1, tab2, tab3 = st.tabs(["1. Nguồn & Phương pháp", "2. Từ điển biến (Data Dictionary)", "3. Tải dữ liệu chuẩn hóa"])
+        
+        with tab1:
+            st.markdown(f"""
+            * **Nguồn dữ liệu:** Tổng hợp từ các báo cáo và thông cáo tình hình kinh tế – xã hội hàng tháng của **Cục Thống kê Việt Nam (NSO)**.
+            * **Phạm vi thời gian:** Từ **Tháng 01/2020 đến Tháng 10/2026** (82 tháng quan sát liên tục). Riêng dữ liệu năm 2026 hiện có đến hết **Tháng 10/2026**.
+            * **Thời điểm cập nhật dữ liệu:** {DATA_LAST_UPDATED}.
+            * **Định nghĩa các chỉ tiêu chính:**
+              * `MoM (%)` *(Month-on-Month)*: Tốc độ tăng/giảm giá của tháng báo cáo so với tháng liền trước (`CPI_MoM - 100`).
+              * `YoY (%)` *(Year-on-Year)*: Tốc độ tăng/giảm giá của tháng báo cáo so với cùng kỳ năm trước (`CPI_YoY - 100`).
+              * `CPI_YTD`: Chỉ số giá của tháng báo cáo so với **Tháng 12 năm trước** (chỉ có dữ liệu công bố từ năm 2026). Không thay thế bằng bình quân nhiều tháng.
+              * `Base_2024`: Chỉ số giá so với kỳ gốc **Năm 2024 = 100** (áp dụng từ năm 2026).
+            * **Nguyên tắc xử lý & Giới hạn dữ liệu:**
+              * Giữ nguyên giá trị trống (`NaN`) của `CPI_YTD` và `Base_2024` ở giai đoạn 2020–2025; không tự ý nội suy hay nối chuỗi kỳ gốc khi chưa có hệ số chuyển đổi chính thức.
+              * **Không tự tính Core CPI (Lạm phát cơ bản)** bằng cách loại thủ công một số nhóm hàng khỏi rổ 11 nhóm; chỉ hiển thị khi có chuỗi số liệu Core CPI chính thức từ NSO.
+              * **Không tính mức đóng góp của 11 nhóm cho năm 2026** khi chưa có bộ quyền số mới của kỳ gốc 2024.
+            """)
+
+        with tab2:
+            dict_df = pd.DataFrame([
+                ("Date", "Ngày đầu tháng của kỳ quan sát (YYYY-MM-DD)", "Thời gian"),
+                ("Group_Code", "Mã đối tượng: CPI_ALL (CPI chung) và G01–G11 (11 nhóm hàng)", "Mã phân loại"),
+                ("Category_Name", "Tên đầy đủ của CPI chung hoặc nhóm hàng hóa, dịch vụ tiêu dùng", "Văn bản"),
+                ("Weight_2020_2025", "Quyền số NSO giai đoạn 2020–2025 (tổng = 100%; năm 2026 để trống)", "Phần trăm (%)"),
+                ("CPI_MoM / MoM_Pct", "Chỉ số giá (Tháng trước = 100) và Tốc độ tăng so với tháng trước", "Điểm / %"),
+                ("CPI_YoY / YoY_Pct", "Chỉ số giá (Cùng kỳ năm trước = 100) và Tốc độ tăng so với cùng kỳ", "Điểm / %"),
+                ("CPI_YTD", "Chỉ số giá so với Tháng 12 năm trước (chỉ có từ 01/2026 – 10/2026)", "Điểm (T12/2025=100)"),
+                ("Base_2024", "Chỉ số giá kỳ gốc năm 2024 (chỉ có từ 01/2026 – 10/2026)", "Điểm (2024=100)")
+            ], columns=["Tên biến", "Ý nghĩa & Quy ước", "Đơn vị"])
+            st.dataframe(dict_df, width="stretch", hide_index=True)
+
+        with tab3:
+            c1, c2 = st.columns(2)
+            df_ov = load_overall_data()
+            df_ct = load_categories_data()
+            with c1:
+                st.download_button(
+                    label="📥 Tải dữ liệu CPI chung (cpi_overall.csv)",
+                    data=df_ov.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name="cpi_overall_2020_2026.csv",
+                    mime="text/csv"
+                )
+            with c2:
+                st.download_button(
+                    label="📥 Tải dữ liệu 11 nhóm hàng (cpi_categories.csv)",
+                    data=df_ct.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name="cpi_categories_2020_2026.csv",
+                    mime="text/csv"
+                )
