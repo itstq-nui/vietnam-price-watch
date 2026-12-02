@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from utils.data_loader import load_cpi_data
+from utils.data_loader import load_categories_data
 from utils.methodology import render_sidebar_methodology, render_footer_methodology
 
 st.set_page_config(
@@ -18,7 +18,7 @@ st.caption(
     "Nguồn: Thông cáo báo chí tình hình kinh tế - xã hội, Cục Thống kê Việt Nam (NSO)"
 )
 
-overall_df, cat_df, summary_df = load_cpi_data()
+cat_df = load_categories_data()
 
 # --- 4 THẺ KPI ĐIỂM NHẤN KỲ MỚI NHẤT (THÁNG 10/2026) ---
 latest_date = cat_df["Date"].max()
