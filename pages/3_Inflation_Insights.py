@@ -113,6 +113,12 @@ with chart_col2:
     fig_yoy.update_layout(showlegend=False, coloraxis_showscale=False, height=430, margin=dict(l=10, r=45, t=45, b=20))
     st.plotly_chart(fig_yoy, width="stretch")
 
+st.info(
+    "🛡️ **Lưu ý kiểm soát chất lượng (QA):** Chỉ số độ biến động (`Std MoM`) của nhóm **G07 – Giao thông** (`3,04%`) chịu tác động bởi các điểm biến động mạnh trong dữ liệu công bố (như `-13,86%` vào T04/2020 và `+12,85%` vào T03/2026). "
+    "Đồng thời, trong năm 2026 có 7 quan sát ghi nhận chênh lệch giữa `CPI_YoY` công bố và mức biến động lũy kế từ chuỗi `CPI_MoM` (ở **G07** các tháng `T01–T05/2026` và **G09** các tháng `T09–T10/2026`). "
+    "Toàn bộ số liệu được giữ nguyên theo công bố gốc của NSO và đánh dấu để đối chiếu thêm với tài liệu phương pháp luận."
+)
+
 st.divider()
 
 # --- 7 PHÁT HIỆN PHÂN TÍCH CHUYÊN SÂU ---
@@ -221,7 +227,7 @@ insights = [
         "title": "Đà tăng giá năm 2026 lan rộng sang nhiều nhóm thiết yếu: G04, G11, G02 và G05 đều tăng cao hơn rõ rệt so với bình quân 2020–2026",
         "metrics": "YoY_T10_2026_Pct (%), So với T12/2025 (%), Base_2024",
         "evidence": (
-            "- Ngoại trừ **G07 – Giao thông** (**+15,57%** YoY tại T10/2026, hạng 1 – có lưu ý chênh lệch kỹ thuật 0,64–1,84 điểm trong T01–T05/2026 do NSO chuyển kỳ gốc 2024), có **4 nhóm hàng thiết yếu** ghi nhận mức tăng YoY tại T10/2026 vượt xa bình quân giai đoạn 2020–2026:\n"
+            "- Ngoại trừ **G07 – Giao thông** (**+15,57%** YoY tại T10/2026, hạng 1 — có lưu ý QA về 5 quan sát chênh lệch giữa `CPI_YoY` công bố và lũy kế 12 tháng `CPI_MoM` trong giai đoạn T01–T05/2026), có **4 nhóm hàng thiết yếu** ghi nhận mức tăng YoY tại T10/2026 vượt xa bình quân giai đoạn 2020–2026:\n"
             "  1. **G04 – Nhà ở, điện, nước, chất đốt và VLXD:** YoY T10/2026 đạt **+6,50%** (hạng 2/11, cao hơn TB 4,41%; từng đạt đỉnh **+8,19%** tại T05/2026; tăng **+6,55%** so với T12/2025; `Base_2024 = 113,53`).\n"
             "  2. **G11 – Hàng hóa và dịch vụ khác:** YoY T10/2026 đạt **+5,65%** (hạng 3/11, so với TB 3,91%; tăng **+5,14%** so với T12/2025; `Base_2024 = 111,75`).\n"
             "  3. **G02 – Đồ uống và thuốc lá:** YoY T10/2026 đạt **+4,40%** (hạng 4/11 — mức đỉnh cao nhất toàn chuỗi 82 tháng, so với TB 2,58%; tăng **+4,23%** so với T12/2025).\n"

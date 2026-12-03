@@ -40,16 +40,18 @@ if df_filtered.empty:
     st.warning("Không có dữ liệu trong khoảng thời gian đã chọn.")
     st.stop()
 
-# 4. Hàng 4 KPI Cards (lấy tại kỳ mới nhất trong khoảng lọc)
+# 4. Hàng 4 KPI Cards
 latest_row = df_filtered.iloc[-1]
 latest_period = latest_row["Date"].strftime("%m/%Y")
+full_latest_period = df.iloc[-1]["Date"].strftime("%m/%Y")
+first_period = df_filtered.iloc[0]["Date"].strftime("%m/%Y")
 
-st.subheader(f"Chỉ số CPI chung tại kỳ quan sát gần nhất ({latest_period})")
+st.subheader(f"Chỉ số CPI chung tại kỳ quan sát cuối khoảng lọc ({latest_period})")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
     st.metric(
-        label="CPI MoM mới nhất (So với tháng trước)",
+        label=f"CPI MoM ({latest_period} vs. tháng trước)",
         value=f"{latest_row['MoM_Pct']:+.2f}%",
         delta=f"Chỉ số CPI_MoM: {latest_row['CPI_MoM']:.2f}",
         delta_color="off"
@@ -57,14 +59,13 @@ with col1:
 
 with col2:
     st.metric(
-        label="CPI YoY mới nhất (So với cùng kỳ)",
+        label=f"CPI YoY ({latest_period} vs. cùng kỳ)",
         value=f"{latest_row['YoY_Pct']:+.2f}%",
         delta=f"Chỉ số CPI_YoY: {latest_row['CPI_YoY']:.2f}",
         delta_color="off"
     )
 
 with col3:
-    # Chỉ hiển thị biến động so với T12 năm trước khi có dữ liệu CPI_YTD hợp lệ (năm 2026)
     if latest_row["Year"] == 2026 and not df_filtered["CPI_YTD"].isna().all():
         ytd_change = latest_row["CPI_YTD"] - 100
         st.metric(
@@ -83,9 +84,9 @@ with col3:
 
 with col4:
     st.metric(
-        label="Kỳ cập nhật dữ liệu mới nhất",
-        value="Tháng 10/2026",
-        delta="Chuỗi 01/2020 – 10/2026 (82 kỳ)",
+        label="Kỳ cuối khoảng lọc / Toàn bộ dữ liệu",
+        value=f"{latest_period} (Dữ liệu đến {full_latest_period})",
+        delta=f"Đang hiển thị {len(df_filtered)}/{len(df)} kỳ ({first_period} – {latest_period})",
         delta_color="off"
     )
 
@@ -112,7 +113,7 @@ fig_trend = px.line(
     y=col_name,
     markers=True,
     labels={"Date": "Thời gian", col_name: y_label},
-    title=f"Diễn biến {metric_choice} giai đoạn {df_filtered['Date'].min().strftime('%m/%Y')} – {latest_period}"
+    title=f"Diễn biến {metric_choice} giai đoạn {first_period} – {latest_period}"
 )
 fig_trend.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
 fig_trend.update_layout(hovermode="x unified", height=420)
@@ -120,10 +121,10 @@ st.plotly_chart(fig_trend, width="stretch")
 
 st.divider()
 
-# 6. Biểu đồ phụ: So sánh diễn biến CPI YoY giữa các năm (2020 - 2026)
+# 6. Biểu đồ phụ: So sánh diễn biến CPI YoY giữa các năm trong khoảng lọc
 st.subheader("2. Biểu đồ phụ: So sánh diễn biến CPI YoY (%) theo tháng qua các năm")
 
-df_year_comp = df.copy()
+df_year_comp = df_filtered.copy()
 df_year_comp["Tháng"] = df_year_comp["Month"].apply(lambda m: f"T{m:02d}")
 df_year_comp["Năm"] = df_year_comp["Year"].astype(str)
 
@@ -134,7 +135,7 @@ fig_yearly = px.line(
     color="Năm",
     markers=True,
     labels={"Tháng": "Tháng trong năm", "YoY_Pct": "Tốc độ tăng cùng kỳ - YoY (%)", "Năm": "Năm"},
-    title="So sánh quỹ đạo CPI YoY (%) từ Tháng 1 đến Tháng 12 qua các năm (2020 – 2026)"
+    title=f"So sánh quỹ đạo CPI YoY (%) từ Tháng 1 đến Tháng 12 ({year_range[0]} – {year_range[1]})"
 )
 fig_yearly.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.6)
 fig_yearly.update_layout(hovermode="x unified", height=420)
