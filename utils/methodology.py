@@ -34,8 +34,8 @@ def render_footer_methodology():
             * **Nguyên tắc xử lý & Giới hạn dữ liệu:**
               * **Không nối chuỗi mức chỉ số trước năm 2026:** Dữ liệu mức chỉ số kỳ gốc 2024 (`Base_2024`) và so với tháng 12 năm trước (`CPI_YTD`) chỉ được NSO công bố từ tháng 01/2026; do chưa có hệ số chuyển đổi gốc chính thức, nghiên cứu giữ nguyên giá trị trống (`NaN`) cho giai đoạn 2020–2025 và **không thực hiện nối chuỗi** về trước năm 2026.
               * **Không tự tính Core CPI (Lạm phát cơ bản)** bằng cách loại thủ công một số nhóm hàng khỏi rổ 11 nhóm; chỉ hiển thị khi có chuỗi số liệu Core CPI chính thức từ NSO.
-              * **Ghi nhận kỹ thuật về 7 quan sát chênh lệch năm 2026:** Trong năm 2026, dữ liệu ghi nhận 7 quan sát có chênh lệch giữa tốc độ tăng `CPI_YoY` do NSO công bố và mức biến động lũy kế 12 tháng từ chuỗi `CPI_MoM` (tập trung ở nhóm **G07 – Giao thông** các tháng `T01–T05/2026` và **G09 – Giáo dục** các tháng `T09–T10/2026`). Các quan sát này được giữ nguyên theo số liệu công bố và đánh dấu để kiểm tra, đối chiếu thêm với phương pháp tính và tài liệu thống kê gốc; nghiên cứu không tự điều chỉnh hoặc thay thế số liệu khi chưa xác định được nguyên nhân chênh lệch.
-              * **Không tính mức đóng góp năm 2026:** Do chưa có bộ quyền số mới kỳ gốc 2024, không dùng quyền số giai đoạn 2020–2025 để quy đổi mức đóng góp (điểm %) của 11 nhóm hàng vào CPI chung năm 2026.
+              * **Ghi nhận kỹ thuật về 7 quan sát chênh lệch năm 2026:** Trong năm 2026, dữ liệu ghi nhận 7 quan sát có chênh lệch giữa tốc độ tăng `CPI_YoY` do NSO công bố và mức biến động tính lũy kế từ chuỗi `CPI_MoM` (tập trung ở nhóm **G07 – Giao thông** các tháng `T01–T05/2026` và **G09 – Giáo dục** các tháng `T09–T10/2026`). Các quan sát này được giữ nguyên theo số liệu công bố và đánh dấu để kiểm tra, đối chiếu thêm với phương pháp tính và tài liệu thống kê gốc; nghiên cứu không tự điều chỉnh hoặc thay thế số liệu khi chưa xác định được nguyên nhân chênh lệch.
+              * **Không tính mức đóng góp năm 2026:** Nhóm không thực hiện tính toán mức đóng góp của 11 nhóm hàng vào CPI chung năm 2026 do chưa xác minh được bộ quyền số phù hợp với kỳ gốc 2024 từ tài liệu thống kê chính thức. Quyền số giai đoạn 2020–2025 không được sử dụng thay thế cho mục đích này.
             """)
 
         with tab2:
@@ -86,7 +86,7 @@ def render_footer_methodology():
                 (
                     "Weight_2020_2025",
                     "Float",
-                    "Quyền số tính CPI giai đoạn 2020–2025 (năm 2026 để trống chờ xác nhận quyền số gốc 2024)",
+                    "Quyền số tính CPI giai đoạn 2020–2025 (năm 2026 để trống do chưa xác minh được bộ quyền số phù hợp với kỳ gốc 2024)",
                     "Phần trăm (%)",
                     "Cục Thống kê (NSO)",
                 ),
